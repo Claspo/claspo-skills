@@ -218,8 +218,9 @@ editor's tab:
    result;
    ```
 
-`setCustomGameCode` stores the code, points the game at it in the widget's draft, keeps the game's prizes, place and
-settings, and answers `{id, name, previousName}`. The canvas redraws the game at once.
+`setCustomGameCode` points the game at the new code in the widget's draft, keeps the game's prizes, place and
+settings, and answers `{id, name, previousName}`. The canvas redraws the game at once. The code stays in the editor
+until the widget is saved: only then does the cabinet store it.
 
 The round is in once the editor takes all of it: select the game (`ClaspoEditorSDK.focusComponent('<gameId>')`), and
 the canvas draws it, the right panel shows its settings with the prizes first, and the page's console holds no error
@@ -229,7 +230,7 @@ from the editor. A panel still showing the widget's settings could not be built 
 
 Tell the user what changed and where to look: the canvas, or the editor's **Preview** to play it. Then wait for their
 next request, and for it change the same folder, build, and repeat step 5. Each round is one `undo` step in the
-editor, and every round the cabinet keeps as a version of the organization's component.
+editor. The cabinet stores a round as a version of the organization's component only when a widget is saved with it.
 
 Saving and publishing the widget are the user's: say that the site shows the component once they **Save and
 publish**. Call `ClaspoEditorSDK.save(true)` only when the user asks you to publish.
@@ -239,12 +240,15 @@ publish**. Call `ClaspoEditorSDK.save(true)` only when the user asks you to publ
 - **`INVALID_VALUE`** from `setCustomGameCode`: the message names what to fix (the node is not a custom game, the
   manifest holds a function, its `name` or `componentType` is wrong, the bundle does not register the class).
   `npm run build:custom` checks most of them before you get there.
-- **`HOST_REQUEST_FAILED`**: the cabinet did not store the code, and the message gives its reason (a manifest over
-  256 KB, a bundle over 3 MB, a name it does not accept). Fix it and call again.
-- **`ACTION_NOT_ALLOWED`**: this editor does not store custom components, or it shows a translation: switch to the
+- **`HOST_REQUEST_FAILED`**: the cabinet did not name the code, and the message gives its reason. Call again; if it
+  repeats, tell the user.
+- **The widget does not save after a round**: the cabinet refused to store the code (a manifest over 256 KB, a bundle
+  over 3 MB, a name it does not accept). Fix it, build, run step 5 again, and ask the user to save once more.
+- **`ACTION_NOT_ALLOWED`**: this editor does not take custom components, or it shows a translation: switch to the
   default language first.
 - **The canvas shows "The game is unavailable"**: the game threw while it loaded, or did not say it was ready within
-  10 seconds. The page's console has the error the frame reported; fix the game and run step 5 again.
+  10 seconds. The page's console has the error the frame reported; fix the game and run step 5 again. A round nobody
+  saved shows this too in another browser, which does not have its code: run step 5 again there.
 - **The right panel keeps the widget's settings when the game is selected**: the editor threw while building the
   game's panel, and the page's console names the throw ("Cannot read properties of undefined (reading 'map')" at
   `getOptions` is a `SIZE` key without `options`, see step 3). After the throw the panel stops following the selection

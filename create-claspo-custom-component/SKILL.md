@@ -238,12 +238,16 @@ publish**. Call `ClaspoEditorSDK.save(true)` only when the user asks you to publ
 ## When something goes wrong
 
 - **`INVALID_VALUE`** from `setCustomGameCode`: the message names what to fix (the node is not a custom game, the
-  manifest holds a function, its `name` or `componentType` is wrong, the bundle does not register the class).
-  `npm run build:custom` checks most of them before you get there.
+  manifest holds a function, its `name` or `componentType` is wrong, the bundle does not register the class, or a file
+  is larger than the cabinet stores: the bundle up to 2 MB, the manifest up to 256 KB, the class name up to 61
+  characters). `npm run build:custom` checks most of them before you get there.
 - **`HOST_REQUEST_FAILED`**: the cabinet did not name the code, and the message gives its reason. Call again; if it
   repeats, tell the user.
-- **The widget does not save after a round**: the cabinet refused to store the code (a manifest over 256 KB, a bundle
-  over 3 MB, a name it does not accept). Fix it, build, run step 5 again, and ask the user to save once more.
+- **The widget does not save after a round**: the cabinet refused to store the code when the widget was saved.
+  `ClaspoEditorSDK.save()` answers `SAVE_FAILED` with `details.reason` `CUSTOM_GAME_NOT_STORED` and the cabinet's
+  reason in `details.message`; after a Save the user pressed, the editor page's console has the same reason. Tell the
+  user; fix the game, build, run step 5 again, or `undo()` back to the round before, and ask the user to save once
+  more.
 - **`ACTION_NOT_ALLOWED`**: this editor does not take custom components, or it shows a translation: switch to the
   default language first.
 - **The canvas shows "The game is unavailable"**: the game threw while it loaded, or did not say it was ready within

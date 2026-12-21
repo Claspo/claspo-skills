@@ -30,18 +30,24 @@ Make the change the user asked for, show it, and wait: the user looks at the can
 - **Claude in Chrome**, connected to the user's browser, where the user is signed in to the Claspo cabinet. The editor
   runs in a tab of Claude's own tab group that you open yourself (see "Open the editor"). The editor's page exposes
   `window.ClaspoEditorSDK`; everything you do in the widget goes through it.
-- **A folder for the user's components.** Ask the first time where to keep it; every component gets a folder of its
-  own in it.
+- **A folder for the user's components**, every component in a folder of its own. Look in the working folder first:
+  a `<Name>Component/widget.json` there is a component made before (step 2 writes it). Without one, ask where to keep
+  the components, and offer the working folder.
 
 ## Open the editor
 
 Claude in Chrome reaches only the tabs of Claude's own tab group, so the editor runs in a tab you open there
 yourself, from the editor's address. A tab the user drags in from another window drops out of the group again, and
-can answer every call with `Cannot access a chrome-extension:// URL of different extension`.
+can answer every call with `Cannot access a chrome-extension:// URL of different extension`. When the user asks you to
+work in the tab they have open, tell them so, and ask for that tab's address.
 
 1. Take the editor's address, `https://<cabinet>/dashboard-ui/#/widget/<id>/variant/<id>/appearance`, from
-   `widget.json` in the component's folder (step 2 of the flow writes it). Without one, ask the user to copy the
-   address from their editor tab.
+   `widget.json` in the component's folder; `<cabinet>` is `my.claspo.io` unless the user signs in at another
+   address. The first time there is none yet (step 2 of the flow writes it): ask the user for the address of their
+   editor tab, or for the widget's ID, which its card in the cabinet's widget list shows. With the ID, the address
+   step 3 opens is the widget's publishing page, `https://<cabinet>/dashboard-ui/#/widget/<id>/publishing`: its
+   **Edit design** opens the editor, and the tab then has the editor's address. `#/widget/<id>` alone shows the
+   widget list.
 2. Keep one editor per widget: two editors of one widget overwrite each other's autosaves. In the same message, ask
    the user to close every other tab with this widget's editor, and wait for their answer.
 3. Call `tabs_context_mcp` with `createIfEmpty: true`, `navigate` the group's tab to the address, and wait until the
@@ -54,14 +60,31 @@ To reload the editor, open its address with a query added before its `#` (`/dash
 changed hash reloads nothing. An editor holding unsaved changes refuses to leave; those include a broken round and any
 edit the user made since their last save, so ask before you discard them.
 
+**The draft and its Restore now.** The editor keeps the widget's unsaved changes as a draft on the server, and opens
+the widget as it was last saved. When the draft holds more, the editor says "The widget has a draft that can be
+restored at any time" at its top right, with **Restore now**: the button puts the draft in place of what the editor
+shows, as one `undo` step. The draft can hold the user's own edits from another tab, or the rounds of an editor that
+reloaded since the last save, so ask the user before you press it. This browser keeps the code of the rounds not
+saved yet, so the game comes back with the draft; in another browser it shows "The game is unavailable" until step 4
+runs again. The message covers the top of the right panel, the prizes included: read the panel with `find` or
+`read_page` while it is there.
+
 ## The flow
 
 ### 1. Find the component in the widget
 
-In the editor's tab, read the widget's components:
+In the editor's tab, read the widget's components, one line a node: Claude in Chrome cuts a long string the page
+returns, the tree as JSON included.
 
 ```js
-const tree = await ClaspoEditorSDK.getComponentTree();
+const lines = [];
+const walk = (nodes, depth) => nodes.forEach(node => {
+  const caption = node.label || node.text;
+  lines.push(`${'  '.repeat(depth)}${node.type} ${node.name} ${node.id}${caption ? ` "${String(caption).slice(0, 30)}"` : ''}`);
+  walk(node.children || [], depth + 1);
+});
+walk(await ClaspoEditorSDK.getComponentTree(), 0);
+lines;
 ```
 
 The game is the node of type `PRIZE_BASED_GAMING` named `SysCustomGameComponent` (the starter, nothing written yet)
@@ -85,10 +108,12 @@ followed by letters and digits, named after the component (`SnowWheelGame`, `Jum
 
 For a new game, start from the two files in this skill's `examples/` folder: a complete wheel of fortune written this
 way, the game the editor's Custom game shows. Copy them in, and rename the class, the file names, the `name` in the
-manifest and the registration line.
+manifest and the registration line. Give the manifest's `metaDescription.label` the component's own name too, in each
+language it lists: the editor shows it above the canvas when the game is selected.
 
 Beside them, write `widget.json`, `{"editor": "<the editor's address>", "gameId": "<the game's node id>"}`: from it
-the next round, or the next conversation, opens the editor and finds the game without asking the user.
+the next round, or the next conversation, opens the editor and finds the game without asking the user. It is your
+note, and the editor never gets it.
 
 The next round of the same component changes the same folder. A different component gets a folder of its own.
 
@@ -115,7 +140,7 @@ The next round of the same component changes the same folder. A different compon
 - It extends `Claspo.BaseGamifiedComponent`.
 - Its manifest has the `componentType` `PRIZE_BASED_GAMING` and the `PRIZE_SETTINGS` control with a default
   `content.prize`, as the `create-claspo-gamified-component` skill describes: they are how the widget's author sets
-  the prizes.
+  the prizes. A game already in the widget keeps the prizes it has (step 4).
 - It plays only when `this.services.form.isValid() && this.isReadyToPlay()`. Otherwise it calls
   `this.services.form.markAsTouched()`, so the widget shows the visitor what is missing, and does nothing else.
 - On start it calls `this.onGameStarted()` and `this.claimAndPublishPrize()` once.
@@ -200,7 +225,8 @@ editor's tab:
      manifest: JSON.parse(await manifestFile.text()),
    });
    input.remove();
-   result;
+   // Claude in Chrome can show the game's new name as [BLOCKED: ...], taking it for encoded data
+   ({id: result.id, outcome: result.outcome});
    ```
 
 `setCustomGameCode` points the game at the new code in the widget's draft, keeps the game's prizes, place and
@@ -220,9 +246,11 @@ The round is in once the editor takes all of it: `outcome.status` is `'ready'`, 
 (`ClaspoEditorSDK.focusComponent('<gameId>')`) the right panel shows its settings with the prizes first. A panel still
 showing the widget's settings could not be built (see below).
 
-### 6. Show it, and wait
+### 5. Show it, and wait
 
-Tell the user what changed and where to look: the canvas, or the editor's **Preview** to play it. Then wait for their
+Tell the user what changed and where to look: the canvas, or the editor's **Preview** to play it. A first round
+copied from the example looks like the Custom game it replaced, being the same wheel: say that it now runs their own
+code, and that the label above the canvas, shown when the game is selected, names their component. Then wait for their
 next request, and for it change the same folder and repeat step 4. Each round is one `undo` step in the
 editor. The cabinet stores a round as a version of the organization's component only when a widget is saved with it.
 
@@ -254,10 +282,10 @@ publish**. Call `ClaspoEditorSDK.save(true)` only when the user asks you to publ
 - **The right panel keeps the widget's settings when the game is selected**: the editor threw while building the
   game's panel, and the page's console names the throw ("Cannot read properties of undefined (reading 'map')" at
   `getOptions` is a `SIZE` key without `options`, see step 3). After the throw the panel stops following the selection
-  for every component until the page reloads: fix the manifest, reload the editor (see "Open the editor"), and run
-  step 4 again.
+  for every component until the page reloads: fix the manifest, reload the editor and bring the rounds back with its
+  Restore now (see "Open the editor"), and run step 4 again.
 - **Claude in Chrome answers `Cannot access a chrome-extension:// URL of different extension`** for the editor's tab:
-  reload the editor (see "Open the editor"); the draft keeps every round.
+  reload the editor; the rounds since the last save come back with its Restore now (see "Open the editor").
 - **The game does not react to a click on the canvas**: by design, the editor's canvas does not play games. Play it
   in the editor's Preview.
 - **In the preview the game does not start although the form is filled**: when the page has a submit button, the

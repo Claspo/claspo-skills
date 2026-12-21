@@ -44,7 +44,8 @@ Make the change the user asked for, show it, and wait: the user looks at the can
   `window.ClaspoEditorSDK`; everything you do in the widget goes through it.
 - **A folder for the user's components**, every component in a folder of its own. Look in the working folder first:
   a `<Name>Component/widget.json` there is a component made before (step 2 writes it). Without one, ask where to keep
-  the components, and offer the working folder.
+  the components, and offer the working folder. A component already in the widget needs no files from anyone: its
+  saved code is downloaded from the CDN (step 2).
 
 ## Open the editor
 
@@ -138,6 +139,24 @@ Beside them, write `widget.json`, `{"editor": "<the editor's address>", "compone
 and finds the component without asking the user. It is your note, and the editor never gets it.
 
 The next round of the same component changes the same folder. A different component gets a folder of its own.
+
+**A component written before, with no folder here.** Someone else wrote it, or wrote it on another computer: the
+widget's saved code is on the CDN as it was written, comments included, so download it and carry on from it; never
+start such a component again from an example. Its node's name, `Org<orgId><Name>Component<version>` (step 1), gives
+the address: `<orgId>` is the digits after `Org`, `<version>` the 16 hex digits at the end. In the editor's tab:
+
+```js
+const [, orgId, className, version] = '<the node name>'.match(/^Org(\d+)([A-Z][A-Za-z0-9]*Component)([0-9a-f]{16})$/);
+// the cabinet at my.claspo.io keeps its components on cdn.claspo.io
+const base = `https://cdn.claspo.io/custom-components/${orgId}/${className}/${version}/`;
+const bundle = await (await fetch(`${base}${className}.js`)).text();
+const manifest = await (await fetch(`${base}${className}.manifest.json`)).json();
+```
+
+Write them into `<Name>Component/` as `<Name>Component.js` and `<Name>Component.manifest.json` (the manifest
+indented, for reading), add `widget.json`, and change them from there. The CDN holds only what a save stored: rounds
+nobody saved yet are not there. Read the downloaded code before your first round: the points, pages and settings of
+the next round are the ones it has.
 
 ### 3. Write it
 

@@ -6,9 +6,9 @@ description: >
   build, and put it into the widget's draft in the Claspo editor, where the user sees it on the canvas at once. Use
   when the user wants such a component ("a wheel with falling snowflakes", "make the wheel an ellipse", "a jumping
   hero who knocks out a random bonus"), wants to change the look or the mechanics of the custom component in an open
-  widget, or asks to continue working on it. Needs the Claude in Chrome extension, with the user signed in to the
-  Claspo cabinet; no Node.js, no starter. Not for the settings of built-in components: the editor's right panel does
-  those.
+  widget, or asks to continue working on it, including a quiz whose result reads the answers chosen in the widget's
+  own fields. Needs the Claude in Chrome extension, with the user signed in to the Claspo cabinet; no Node.js, no
+  starter. Not for the settings of built-in components: the editor's right panel does those.
 ---
 
 # Create a Claspo custom component
@@ -19,9 +19,17 @@ frame gives it Claspo's base classes, so the file imports nothing. Every round o
 editor shows the component on the canvas at once, `undo` brings the previous round back, and the site shows it only
 after the user saves and publishes the widget. Other widgets never change.
 
-**The editor takes games today.** The user drops **Custom game** from the editor's **Games** group, a working wheel
-of fortune, and you turn it into the game they describe. For any other kind of component (a text block, a field, a
-banner), tell the user before you write anything that the editor does not take it yet.
+**Two kinds of custom component.** The user drops **Custom game** from the editor's **Games** group, a working wheel
+of fortune, and you turn it into what they describe:
+
+- a **game** (`componentType` `PRIZE_BASED_GAMING`), which hands out the widget's prizes;
+- a **content component** (`componentType` `TEXT`) for anything else: a quiz's result, a banner, a block that reacts
+  to the visitor's answers. It hands out no prize, and it reads the fields the visitor has filled in (see "Reading
+  the widget's fields").
+
+The first code you put into the Custom game decides its kind, and the component keeps it: for the other kind, insert
+another Custom game. A custom field of the form is not offered: the widget's own fields collect the answers, and a
+content component reads them. Tell the user so before you write anything for a request that needs one.
 
 Make the change the user asked for, show it, and wait: the user looks at the canvas and decides the next request.
 
@@ -87,16 +95,17 @@ walk(await ClaspoEditorSDK.getComponentTree(), 0);
 lines;
 ```
 
-The game is the node of type `PRIZE_BASED_GAMING` named `SysCustomGameComponent` (the starter, nothing written yet)
-or `Org<digits><Name><16 hex digits>` (a version written before). If the widget has none, ask where the game should
-go and insert it:
+The custom component is the node named `SysCustomGameComponent`, of type `PRIZE_BASED_GAMING` (the Custom game,
+nothing written yet), or `Org<digits><Name><16 hex digits>` (a version written before: of type `PRIZE_BASED_GAMING`
+for a game, `TEXT` for a content component). If the widget has none, ask where it should go and insert the Custom
+game:
 
 ```js
 const gameId = await ClaspoEditorSDK.insertComponent('SysCustomGameComponent', {targetId: '<id of a component>', position: 'before'});
 ```
 
-If the widget has several custom games, ask which one to change. Keep the node's id for the whole conversation: it
-never changes, whatever code the node runs.
+If the widget has several custom components, ask which one to change. Keep the node's id for the whole conversation:
+it never changes, whatever code the node runs.
 
 ### 2. Make the component's folder
 
@@ -106,14 +115,16 @@ followed by letters and digits, named after the component (`SnowWheelGame`, `Jum
 - `<Name>Component.js`: the class `<Name>Component`, written by hand, ending with the line that registers it;
 - `<Name>Component.manifest.json`: its manifest as JSON, whose `name` is `<Name>Component` exactly.
 
-For a new game, start from the two files in this skill's `examples/` folder: a complete wheel of fortune written this
-way, the game the editor's Custom game shows. Copy them in, and rename the class, the file names, the `name` in the
-manifest and the registration line. Give the manifest's `metaDescription.label` the component's own name too, in each
-language it lists: the editor shows it above the canvas when the game is selected.
+For a new game, start from `WheelGameComponent.js` and its manifest in this skill's `examples/` folder: a complete
+wheel of fortune written this way, the game the editor's Custom game shows. For a content component, start from
+`QuizScoreComponent.js` and its manifest there: a quiz's result that adds up the points of the answers chosen in the
+widget's fields. Copy them in, and rename the class, the file names, the `name` in the manifest and the registration
+line. Give the manifest's `metaDescription.label` the component's own name too, in each language it lists: the editor
+shows it above the canvas when the component is selected.
 
-Beside them, write `widget.json`, `{"editor": "<the editor's address>", "gameId": "<the game's node id>"}`: from it
-the next round, or the next conversation, opens the editor and finds the game without asking the user. It is your
-note, and the editor never gets it.
+Beside them, write `widget.json`, `{"editor": "<the editor's address>", "gameId": "<the component's node id>"}`: from
+it the next round, or the next conversation, opens the editor and finds the component without asking the user. It is
+your note, and the editor never gets it.
 
 The next round of the same component changes the same folder. A different component gets a folder of its own.
 
@@ -124,8 +135,9 @@ The next round of the same component changes the same folder. A different compon
 - It imports nothing. Before the file runs, the frame puts Claspo's base classes on `window.Claspo`: `WcElement`, the
   base of every Claspo component, `BaseGamifiedComponent`, the base of every game, and `apiVersion`, the version of
   what `window.Claspo` holds.
-- A game is `class <Name>Component extends Claspo.BaseGamifiedComponent { ... }`, and the file's last line registers
-  it: `window.clComponentClass_<Name>Component = <Name>Component;`. Without that line the editor refuses the file.
+- A game is `class <Name>Component extends Claspo.BaseGamifiedComponent { ... }`, a content component
+  `class <Name>Component extends Claspo.WcElement { ... }`, and the file's last line registers it:
+  `window.clComponentClass_<Name>Component = <Name>Component;`. Without that line the editor refuses the file.
 - A method the base class declares as an arrow field (`onSpotlightReady`, `setGamePhase`, `onAllFormControlsValid`) is
   overridden with an arrow field too: a plain method of your class loses to the base's field. A handler you give to
   `addEventListener` is an arrow field as well, so `this` stays the component. `constructor`, `connectedCallback` and
@@ -142,7 +154,12 @@ The next round of the same component changes the same folder. A different compon
   `content.prize`, as the `create-claspo-gamified-component` skill describes: they are how the widget's author sets
   the prizes. A game already in the widget keeps the prizes it has (step 4).
 - It plays only when `this.services.form.isValid() && this.isReadyToPlay()`. Otherwise it calls
-  `this.services.form.markAsTouched()`, so the widget shows the visitor what is missing, and does nothing else.
+  `this.services.form.markAsTouched()`, so the widget shows the visitor what is missing, and does nothing else. In
+  the frame `isValid()` always answers `true`: the page checks the widget's form itself when the game claims its
+  prize, and shows the visitor what is missing then. Keep the check all the same; it is how Claspo's games are
+  written.
+- A game reads none of the widget's fields: its `this.services.form` has no values. Answers a result depends on
+  belong to a content component.
 - On start it calls `this.onGameStarted()` and `this.claimAndPublishPrize()` once.
 - It shows the prize the widget already chose for this visitor: `this.getPrizeOption()` gives its `id` and `label`.
   The game never picks a prize itself; it animates towards the chosen one.
@@ -151,6 +168,54 @@ The next round of the same component changes the same folder. A different compon
 - Once the result has been shown, `this.onGameCompleted().then(() => this.completeSubmitAction())` sends the lead.
 - It draws after `this.connectToPrizePool(...)` calls back, inside `this.observeProps(...)`, so a change in the right
   panel redraws it, and `disconnectedCallback` clears its timers.
+
+**What every content component keeps:**
+
+- It extends `Claspo.WcElement`, and its manifest has the `componentType` `TEXT` and no `PRIZE_SETTINGS`.
+- It draws inside `this.observeProps(...)`, so a change in the right panel redraws it, and on every change it hears
+  from the form (below). `disconnectedCallback` calls `off()` on what `this.services.form.on(...)` returned.
+- On the editor's canvas nobody fills the fields, so the values are empty there: draw the component's state before
+  any answer, and try the answers in the editor's **Preview**.
+
+**Reading the widget's fields.** A content component reads the fields the visitor has filled in, the ones a submit
+of the widget would send:
+
+- `this.services.form.getValues()` answers at once with `{<field name>: <value>}` for every field filled in; empty
+  fields are left out. It is a copy: changing it changes nothing.
+- `this.services.form.on('change', values => { ... })` hears every change, with the new values, until `off()` on
+  what it returned. A change reaches the component a moment after the visitor's click, once the field has checked
+  its value. Going back to an earlier page takes the answers of the pages left behind out of the values.
+- A field's name is the one the editor gave it, not a label, so find answers by their export IDs, which you choose
+  when you add the field (see "Adding the questions"). The values are: `{id, exportId}` for a radio group or a
+  dropdown; `{<answer id>: <exportId>, ...}` for the chosen answers of a checkbox list or of choice buttons; the
+  text typed for a text field; `true` for a consent.
+- For a question with several answers use a checkbox list: choice buttons in their multiple-choice mode do not tell
+  the form when an answer is taken back.
+- The values include whatever else the visitor typed, the email and the phone too. Use them to draw the component;
+  send them nowhere.
+
+**Adding the questions.** The fields a quiz reads are built-in components of the widget. When the user asks you for
+the questions too, add them through the SDK, in the editor's tab:
+
+```js
+// the components the editor offers, with the names insertComponent takes
+(await ClaspoEditorSDK.getAvailableComponents()).map(component => `${component.name} ${component.label || ''}`);
+
+// a question with one answer: SysRadioGroupComponent; with several: SysCheckboxListComponent
+const questionId = await ClaspoEditorSDK.insertComponent('SysRadioGroupComponent', {targetId: '<id of a component>', position: 'before'});
+await ClaspoEditorSDK.setText(questionId, 'How does your skin feel by midday?', {path: ['content', 'label']});
+await ClaspoEditorSDK.setInputOptions(questionId, [
+  {label: 'Shiny', exportId: 'q1_a'},
+  {label: 'Shiny in places', exportId: 'q1_b'},
+  {label: 'Tight', exportId: 'q1_c'},
+]);
+// a question the visitor may skip; describeComponent(id) lists a field's controls with their values
+await ClaspoEditorSDK.setComponentProperty(questionId, {control: 'INPUT_VALIDATION'}, {required: false});
+```
+
+Give every answer the quiz counts an export ID of its own (`q1_a`, `q2_c`): the component keys its points by them,
+so the question's text and the answers' labels can change in the right panel without touching the code. A quiz over
+several pages reads the answers of every page the visitor went through.
 
 **What the frame allows.** The component runs in a frame sandboxed to scripts only:
 
@@ -229,9 +294,11 @@ editor's tab:
    ({id: result.id, outcome: result.outcome});
    ```
 
-`setCustomGameCode` points the game at the new code in the widget's draft, keeps the game's prizes, place and
-settings, and answers `{id, name, previousName, outcome}`. The code stays in the editor until the widget is saved:
-only then does the cabinet store it.
+`setCustomGameCode` points the component at the new code in the widget's draft, keeps its prizes, place and settings,
+and answers `{id, name, previousName, outcome}`. Code with the `componentType` `TEXT` makes the Custom game a content
+component, with that code's own settings and no prize. A version takes only code of its own kind: for the other
+kind, insert another Custom game. The code stays in the editor until the widget is saved: only then does the cabinet
+store it.
 
 `outcome` is what the game's frame on the canvas said once it ran the file:
 
@@ -242,9 +309,9 @@ only then does the cabinet store it.
   `undo()` takes it back.
 - `{status: 'unknown'}`: the frame said nothing in time. Look at the canvas and at the page's console.
 
-The round is in once the editor takes all of it: `outcome.status` is `'ready'`, and when you select the game
-(`ClaspoEditorSDK.focusComponent('<gameId>')`) the right panel shows its settings with the prizes first. A panel still
-showing the widget's settings could not be built (see below).
+The round is in once the editor takes all of it: `outcome.status` is `'ready'`, and when you select the component
+(`ClaspoEditorSDK.focusComponent('<gameId>')`) the right panel shows its settings, a game's with the prizes first. A
+panel still showing the widget's settings could not be built (see below).
 
 ### 5. Show it, and wait
 
@@ -259,10 +326,10 @@ publish**. Call `ClaspoEditorSDK.save(true)` only when the user asks you to publ
 
 ## When something goes wrong
 
-- **`INVALID_VALUE`** from `setCustomGameCode`: the message names what to fix (the node is not a custom game, the
-  manifest holds a function, its `name` or `componentType` is wrong, the file does not register the class, or a file
-  is larger than the cabinet stores: the code up to 2 MB, the manifest up to 256 KB, the class name up to 61
-  characters).
+- **`INVALID_VALUE`** from `setCustomGameCode`: the message names what to fix (the node is not a custom component,
+  the manifest holds a function, its `name` or `componentType` is wrong, the code is of the other kind than the
+  component, the file does not register the class, or a file is larger than the cabinet stores: the code up to
+  2 MB, the manifest up to 256 KB, the class name up to 61 characters).
 - **`HOST_REQUEST_FAILED`**: the cabinet did not name the code, and the message gives its reason. Call again; if it
   repeats, tell the user.
 - **The widget does not save after a round**: the cabinet refused to store the code when the widget was saved.
@@ -279,6 +346,11 @@ publish**. Call `ClaspoEditorSDK.save(true)` only when the user asks you to publ
 - **`Claspo is not defined`**, or a class that extends nothing: the file ran outside the component's frame, or the
   frame is older than the one that gives `window.Claspo`. Tell the user: the editor has to be on the release that has
   it.
+- **A content component throws on `this.services.form`** (`Cannot read properties of null`): the frame is older than
+  the one that gives content components the fields. Tell the user: the editor has to be on the release that has it.
+- **A quiz's result does not change in the preview**: the answers it counts are not among the export IDs its code
+  knows. Read the fields' answers with `ClaspoEditorSDK.describeComponent('<field id>')` and match the code to their
+  export IDs, or set them with `setInputOptions` (see "Adding the questions").
 - **The right panel keeps the widget's settings when the game is selected**: the editor threw while building the
   game's panel, and the page's console names the throw ("Cannot read properties of undefined (reading 'map')" at
   `getOptions` is a `SIZE` key without `options`, see step 3). After the throw the panel stops following the selection

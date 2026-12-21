@@ -1,0 +1,404 @@
+{
+  "name": "WheelGameComponent",
+  "componentType": "PRIZE_BASED_GAMING",
+  "version": "1.0.0",
+  "contextMenuModel": [
+    {
+      "type": "GROUP",
+      "propPath": [
+        "adaptiveStyles",
+        "desktop"
+      ],
+      "children": [
+        {
+          "type": "CONTROL",
+          "name": "COMPONENT_OPERATIONS"
+        },
+        {
+          "type": "CONTROL",
+          "name": "FOCUS_PARENT_COMPONENT"
+        }
+      ]
+    },
+    {
+      "type": "GROUP",
+      "propPath": [
+        "adaptiveStyles",
+        "mobile"
+      ],
+      "children": [
+        {
+          "type": "CONTROL",
+          "name": "COMPONENT_OPERATIONS"
+        },
+        {
+          "type": "CONTROL",
+          "name": "FOCUS_PARENT_COMPONENT"
+        }
+      ]
+    }
+  ],
+  "floatingControlsModel": [
+    {
+      "type": "GROUP",
+      "propPath": [
+        "adaptiveStyles",
+        "desktop"
+      ],
+      "children": [
+        {
+          "type": "CONTROL",
+          "name": "SIZE",
+          "elementProp": "styleAttributes",
+          "element": "host"
+        },
+        {
+          "type": "CONTROL",
+          "name": "MARGIN",
+          "elementProp": "styleAttributes",
+          "element": "host"
+        }
+      ]
+    },
+    {
+      "type": "GROUP",
+      "propPath": [
+        "adaptiveStyles",
+        "mobile"
+      ],
+      "children": [
+        {
+          "type": "CONTROL",
+          "name": "SIZE",
+          "elementProp": "styleAttributes",
+          "element": "host"
+        },
+        {
+          "type": "CONTROL",
+          "name": "MARGIN",
+          "elementProp": "styleAttributes",
+          "element": "host"
+        }
+      ]
+    }
+  ],
+  "propertyPaneModel": {
+    "content": [
+      {
+        "type": "GROUP",
+        "propPath": [
+          "adaptiveStyles",
+          "desktop"
+        ],
+        "children": [
+          {
+            "type": "CONTROL",
+            "name": "PRIZE_SETTINGS",
+            "propPath": [
+              "content",
+              "prize"
+            ],
+            "params": {
+              "minOptions": 2,
+              "prizeImageEnabled": false
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "SIZE",
+            "element": "host",
+            "elementProp": "styleAttributes",
+            "params": {
+              "width": {
+                "options": [
+                  "fixed",
+                  "fill"
+                ]
+              },
+              "height": {
+                "options": [
+                  "fixed",
+                  "hug"
+                ]
+              }
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "TEXT_INPUT",
+            "propPath": [
+              "content",
+              "title"
+            ],
+            "params": {
+              "label": "Title"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "TEXT_INPUT",
+            "propPath": [
+              "content",
+              "buttonText"
+            ],
+            "params": {
+              "label": "Button"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "COLOR_SELECT",
+            "propPath": [
+              "content",
+              "sectorColor"
+            ],
+            "params": {
+              "label": "Sector color"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "COLOR_SELECT",
+            "propPath": [
+              "content",
+              "altSectorColor"
+            ],
+            "params": {
+              "label": "Second sector color"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "COLOR_SELECT",
+            "propPath": [
+              "content",
+              "labelColor"
+            ],
+            "params": {
+              "label": "Prize text color"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "TEXT_INPUT",
+            "propPath": [
+              "content",
+              "resultText"
+            ],
+            "params": {
+              "label": "Result text, {prize} for the prize"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "INDENTATION",
+            "elementProp": "styleAttributes",
+            "element": "host",
+            "params": {
+              "indentationType": "MARGIN"
+            }
+          }
+        ]
+      },
+      {
+        "type": "GROUP",
+        "propPath": [
+          "adaptiveStyles",
+          "mobile"
+        ],
+        "children": [
+          {
+            "type": "CONTROL",
+            "name": "PRIZE_SETTINGS",
+            "propPath": [
+              "content",
+              "prize"
+            ],
+            "params": {
+              "minOptions": 2,
+              "prizeImageEnabled": false
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "SIZE",
+            "element": "host",
+            "elementProp": "styleAttributes",
+            "params": {
+              "width": {
+                "options": [
+                  "fixed",
+                  "fill"
+                ]
+              },
+              "height": {
+                "options": [
+                  "fixed",
+                  "hug"
+                ]
+              }
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "TEXT_INPUT",
+            "propPath": [
+              "content",
+              "title"
+            ],
+            "params": {
+              "label": "Title"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "TEXT_INPUT",
+            "propPath": [
+              "content",
+              "buttonText"
+            ],
+            "params": {
+              "label": "Button"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "COLOR_SELECT",
+            "propPath": [
+              "content",
+              "sectorColor"
+            ],
+            "params": {
+              "label": "Sector color"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "COLOR_SELECT",
+            "propPath": [
+              "content",
+              "altSectorColor"
+            ],
+            "params": {
+              "label": "Second sector color"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "COLOR_SELECT",
+            "propPath": [
+              "content",
+              "labelColor"
+            ],
+            "params": {
+              "label": "Prize text color"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "TEXT_INPUT",
+            "propPath": [
+              "content",
+              "resultText"
+            ],
+            "params": {
+              "label": "Result text, {prize} for the prize"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "INDENTATION",
+            "elementProp": "styleAttributes",
+            "element": "host",
+            "params": {
+              "indentationType": "MARGIN"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "props": {
+    "adaptiveStyles": {
+      "desktop": [
+        {
+          "element": "host",
+          "styleAttributes": {
+            "position": "relative",
+            "width": "100%",
+            "height": "auto",
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "marginLeft": "0px",
+            "marginRight": "0px",
+            "_marginEnabled": false,
+            "paddingTop": "16px",
+            "paddingBottom": "16px",
+            "paddingLeft": "16px",
+            "paddingRight": "16px"
+          },
+          "classes": ""
+        }
+      ],
+      "mobile": [
+        {
+          "element": "host",
+          "styleAttributes": {
+            "position": "relative",
+            "width": "100%",
+            "height": "auto",
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "marginLeft": "0px",
+            "marginRight": "0px",
+            "_marginEnabled": false,
+            "paddingTop": "16px",
+            "paddingBottom": "16px",
+            "paddingLeft": "16px",
+            "paddingRight": "16px"
+          },
+          "classes": ""
+        }
+      ]
+    },
+    "content": {
+      "title": "Spin the wheel",
+      "buttonText": "Spin",
+      "resultText": "You won: {prize}",
+      "sectorColor": "rgb(103, 58, 183)",
+      "altSectorColor": "rgb(255, 193, 7)",
+      "labelColor": "rgb(255, 255, 255)",
+      "prize": {
+        "sourceType": "MANUAL",
+        "distributionType": "PERCENT_CHANCE",
+        "options": [
+          {
+            "valueType": "DISCOUNT_PERCENTAGE",
+            "value": "5",
+            "code": "PROMO_05",
+            "weight": 6
+          },
+          {
+            "valueType": "DISCOUNT_PERCENTAGE",
+            "value": "10",
+            "code": "PROMO_10",
+            "weight": 3
+          },
+          {
+            "valueType": "DISCOUNT_PERCENTAGE",
+            "value": "15",
+            "code": "PROMO_15",
+            "weight": 1
+          }
+        ]
+      }
+    }
+  },
+  "metaDescription": {
+    "label": {
+      "en": "Wheel",
+      "uk": "Колесо",
+      "ru": "Колесо"
+    }
+  }
+}

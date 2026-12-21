@@ -2,19 +2,20 @@
 name: create-claspo-custom-component
 description: >
   Create or change a custom component for one Claspo widget by talking to the user: a game, or another component a
-  built-in one cannot become through its settings. You write it in the Claspo components starter (a clone of the
-  public Claspo components repository), build it, and put it into the widget's draft in the Claspo editor, where the
-  user sees it on the canvas at once. Use when the user wants such a component ("a wheel with falling snowflakes",
-  "make the wheel an ellipse", "a jumping hero who knocks out a random bonus"), wants to change the look or the
-  mechanics of the custom component in an open widget, asks to continue working on it, or needs the starter set up.
-  Needs Node.js and the Claude in Chrome extension, with the user signed in to the Claspo cabinet. Not for the
-  settings of built-in components: the editor's right panel does those.
+  built-in one cannot become through its settings. You write it as one JavaScript file and its manifest, with no
+  build, and put it into the widget's draft in the Claspo editor, where the user sees it on the canvas at once. Use
+  when the user wants such a component ("a wheel with falling snowflakes", "make the wheel an ellipse", "a jumping
+  hero who knocks out a random bonus"), wants to change the look or the mechanics of the custom component in an open
+  widget, or asks to continue working on it. Needs the Claude in Chrome extension, with the user signed in to the
+  Claspo cabinet; no Node.js, no starter. Not for the settings of built-in components: the editor's right panel does
+  those.
 ---
 
 # Create a Claspo custom component
 
 A custom component belongs to **one widget**. It is written like Claspo's own components, a class and its manifest,
-and it runs in a sandboxed frame inside that widget. Every round of changes goes into **the widget's draft**: the
+and it runs in a sandboxed frame inside that widget. You write the class by hand in **one file with no build**: the
+frame gives it Claspo's base classes, so the file imports nothing. Every round of changes goes into **the widget's draft**: the
 editor shows the component on the canvas at once, `undo` brings the previous round back, and the site shows it only
 after the user saves and publishes the widget. Other widgets never change.
 
@@ -29,28 +30,8 @@ Make the change the user asked for, show it, and wait: the user looks at the can
 - **Claude in Chrome**, connected to the user's browser, where the user is signed in to the Claspo cabinet. The editor
   runs in a tab of Claude's own tab group that you open yourself (see "Open the editor"). The editor's page exposes
   `window.ClaspoEditorSDK`; everything you do in the widget goes through it.
-- **Node.js 18.16 or later.**
-- **The starter**: a clone of the public Claspo components repository with its dependencies installed.
-
-## Set up the starter
-
-Ask whether the user already has a clone of the Claspo components repository. If they name one, use it. If not:
-
-1. Ask where to keep it: their components will live in it.
-2. Clone it there and install its dependencies:
-
-   ```bash
-   git clone https://github.com/Claspo/claspo-components-public.git
-   cd claspo-components-public
-   npm install
-   ```
-
-3. Check it: `npm run build` builds Claspo's own components into `out/` in a few seconds, `package.json` has a
-   `build:custom` script, and `lib/BaseGamifiedComponent.js` exists. If the script or the base class is missing, this
-   clone has no custom component kit: tell the user, and do not write a build of your own.
-
-A clone the user already had may be behind the repository. Run `git pull` in it only when the user agrees: their
-components live there.
+- **A folder for the user's components.** Ask the first time where to keep it; every component gets a folder of its
+  own in it.
 
 ## Open the editor
 
@@ -96,15 +77,15 @@ never changes, whatever code the node runs.
 
 ### 2. Make the component's folder
 
-Each component gets its own folder in the starter's `src/`, beside Claspo's own components, named after its class:
-`src/<Name>Component/`, where `<Name>` is a capital letter followed by letters and digits, named after the component
-(`SnowWheelGame`, `JumpingHeroGame`).
+Each component gets its own folder, named after its class: `<Name>Component/`, where `<Name>` is a capital letter
+followed by letters and digits, named after the component (`SnowWheelGame`, `JumpingHeroGame`). It holds two files:
 
-The folder holds two files at least, as the components in `src/` do:
+- `<Name>Component.js`: the class `<Name>Component`, written by hand, ending with the line that registers it;
+- `<Name>Component.manifest.json`: its manifest as JSON, whose `name` is `<Name>Component` exactly.
 
-- `<Name>Component.js`, whose default export is the class `<Name>Component`, with the manifest as its
-  `static define = {manifest}`;
-- `<Name>.manifest.js`, whose `name` is `<Name>Component` exactly.
+For a new game, start from the two files in this skill's `examples/` folder: a complete wheel of fortune written this
+way, the game the editor's Custom game shows. Copy them in, and rename the class, the file names, the `name` in the
+manifest and the registration line.
 
 Beside them, write `widget.json`, `{"editor": "<the editor's address>", "gameId": "<the game's node id>"}`: from it
 the next round, or the next conversation, opens the editor and finds the game without asking the user.
@@ -113,13 +94,25 @@ The next round of the same component changes the same folder. A different compon
 
 ### 3. Write it
 
-Read `lib/BaseGamifiedComponent.js` and a component in `src/` close to what you write first: they are the reference
-for the class and its manifest.
+**The file is the code the frame runs, as written.** No build, no bundler, no npm:
+
+- It imports nothing. Before the file runs, the frame puts Claspo's base classes on `window.Claspo`: `WcElement`, the
+  base of every Claspo component, `BaseGamifiedComponent`, the base of every game, and `apiVersion`, the version of
+  what `window.Claspo` holds.
+- A game is `class <Name>Component extends Claspo.BaseGamifiedComponent { ... }`, and the file's last line registers
+  it: `window.clComponentClass_<Name>Component = <Name>Component;`. Without that line the editor refuses the file.
+- A method the base class declares as an arrow field (`onSpotlightReady`, `setGamePhase`, `onAllFormControlsValid`) is
+  overridden with an arrow field too: a plain method of your class loses to the base's field. A handler you give to
+  `addEventListener` is an arrow field as well, so `this` stays the component. `constructor`, `connectedCallback` and
+  `disconnectedCallback` stay plain methods, and each calls `super` first.
+- The code runs as written in the visitor's browser, so write the JavaScript current browsers run (class fields,
+  `const`, arrow functions). Keep it readable: a failure names the line in this file.
+- A library is pasted into the file, as a function of your own: the frame loads no script from another address.
+- The file stays under 2 MB, the manifest under 256 KB as JSON.
 
 **What every game keeps, whatever it draws:**
 
-- It extends `BaseGamifiedComponent` from the starter's `lib/` (`import BaseGamifiedComponent from
-  '../../lib/BaseGamifiedComponent';` from `src/<Name>Component/`).
+- It extends `Claspo.BaseGamifiedComponent`.
 - Its manifest has the `componentType` `PRIZE_BASED_GAMING` and the `PRIZE_SETTINGS` control with a default
   `content.prize`, as the `create-claspo-gamified-component` skill describes: they are how the widget's author sets
   the prizes.
@@ -150,7 +143,8 @@ for the class and its manifest.
 
 **Settings the user can change without you.** A setting goes into the manifest twice: a control in
 `propertyPaneModel.content` (`TEXT_INPUT`, `COLOR_SELECT`, as Claspo's components use them) and its default in
-`props.content`. Read it in the code with a fallback, since a widget keeps the values it had.
+`props.content`. Read it in the code with a fallback, since a widget keeps the values it had. The manifest is the JSON
+file; the class carries none of its own.
 
 A widget keeps its values under the same keys when you put a different component in the same place: a new game in
 place of a wheel shows the wheel's title and its "Spin" unless its texts have keys of their own. Give a text whose
@@ -160,7 +154,7 @@ meaning changes a new key (`jumpButtonText`, not `buttonText`).
 `propPathCondition`, no computed values at run time.
 
 **The right panel is built from the manifest's controls**, and a control the editor cannot build leaves the game
-without a panel. Shape each control's `params` like the starter game's, which
+without a panel. Shape each control's `params` like the example's manifest does, or like the Custom game's, which
 `ClaspoEditorSDK.getComponentSchema('SysCustomGameComponent')` lists with its controls. Each key of a `SIZE` control
 in `propertyPaneModel` lists its `options` (`"width": {"options": ["fixed", "fill"]}`,
 `"height": {"options": ["fixed", "hug"]}`); a key without them, such as `"height": {"hide": true}`, throws in the
@@ -173,22 +167,9 @@ For the craft of Claspo components in general (manifests, controls, styles) see 
 skill, and for game mechanics (phases, animation patterns, a game spread over several pages) the
 `create-claspo-gamified-component` skill. What this skill says about the frame wins over both.
 
-### 4. Build
+### 4. Put it into the widget's draft
 
-From the starter's root:
-
-```bash
-npm run build:custom -- src/<Name>Component
-```
-
-It writes `out/custom/<Name>Component/<Name>Component.js` and `<Name>Component.manifest.json`, and prints both paths,
-their sizes and the component's type. A build error names the file and line: fix it and build again. A manifest
-refused for holding a function names the path of that function. The repository's full build (`npm run build`)
-empties `out/`: build the component again after it.
-
-### 5. Put it into the widget's draft
-
-Move the two files the build printed into the editor's page and hand them to the SDK. With Claude in Chrome, in the
+Move the component's two files into the editor's page and hand them to the SDK. With Claude in Chrome, in the
 editor's tab:
 
 1. Add a file field to the page:
@@ -204,7 +185,8 @@ editor's tab:
    document.body.appendChild(input);
    ```
 
-2. Find that field (`find`, "Custom component files") and upload the two files into it with `file_upload`.
+2. Find that field (`find`, "Custom component files") and upload `<Name>Component.js` and
+   `<Name>Component.manifest.json` into it with `file_upload`.
 
 3. Hand them to the editor and take the field away:
 
@@ -222,17 +204,26 @@ editor's tab:
    ```
 
 `setCustomGameCode` points the game at the new code in the widget's draft, keeps the game's prizes, place and
-settings, and answers `{id, name, previousName}`. The canvas redraws the game at once. The code stays in the editor
-until the widget is saved: only then does the cabinet store it.
+settings, and answers `{id, name, previousName, outcome}`. The code stays in the editor until the widget is saved:
+only then does the cabinet store it.
 
-The round is in once the editor takes all of it: select the game (`ClaspoEditorSDK.focusComponent('<gameId>')`), and
-the canvas draws it, the right panel shows its settings with the prizes first, and the page's console holds no error
-from the editor. A panel still showing the widget's settings could not be built (see below).
+`outcome` is what the game's frame on the canvas said once it ran the file:
+
+- `{status: 'ready'}`: the game is drawn.
+- `{status: 'failed', reason, message}`: it cannot run, and the canvas shows its placeholder. `message` is the error,
+  with its line in `<Name>Component.js` where the browser gives it (`SyntaxError: Unexpected token ';' (line 14,
+  column 20)`). Fix the file and run this step again: the failed round stays in the draft until the next one, and
+  `undo()` takes it back.
+- `{status: 'unknown'}`: the frame said nothing in time. Look at the canvas and at the page's console.
+
+The round is in once the editor takes all of it: `outcome.status` is `'ready'`, and when you select the game
+(`ClaspoEditorSDK.focusComponent('<gameId>')`) the right panel shows its settings with the prizes first. A panel still
+showing the widget's settings could not be built (see below).
 
 ### 6. Show it, and wait
 
 Tell the user what changed and where to look: the canvas, or the editor's **Preview** to play it. Then wait for their
-next request, and for it change the same folder, build, and repeat step 5. Each round is one `undo` step in the
+next request, and for it change the same folder and repeat step 4. Each round is one `undo` step in the
 editor. The cabinet stores a round as a version of the organization's component only when a widget is saved with it.
 
 Saving and publishing the widget are the user's: say that the site shows the component once they **Save and
@@ -241,26 +232,30 @@ publish**. Call `ClaspoEditorSDK.save(true)` only when the user asks you to publ
 ## When something goes wrong
 
 - **`INVALID_VALUE`** from `setCustomGameCode`: the message names what to fix (the node is not a custom game, the
-  manifest holds a function, its `name` or `componentType` is wrong, the bundle does not register the class, or a file
-  is larger than the cabinet stores: the bundle up to 2 MB, the manifest up to 256 KB, the class name up to 61
-  characters). `npm run build:custom` checks most of them before you get there.
+  manifest holds a function, its `name` or `componentType` is wrong, the file does not register the class, or a file
+  is larger than the cabinet stores: the code up to 2 MB, the manifest up to 256 KB, the class name up to 61
+  characters).
 - **`HOST_REQUEST_FAILED`**: the cabinet did not name the code, and the message gives its reason. Call again; if it
   repeats, tell the user.
 - **The widget does not save after a round**: the cabinet refused to store the code when the widget was saved.
   `ClaspoEditorSDK.save()` answers `SAVE_FAILED` with `details.reason` `CUSTOM_GAME_NOT_STORED` and the cabinet's
   reason in `details.message`; after a Save the user pressed, the editor page's console has the same reason. Tell the
-  user; fix the game, build, run step 5 again, or `undo()` back to the round before, and ask the user to save once
+  user; fix the game and run step 4 again, or `undo()` back to the round before, and ask the user to save once
   more.
 - **`ACTION_NOT_ALLOWED`**: this editor does not take custom components, or it shows a translation: switch to the
   default language first.
 - **The canvas shows "The game is unavailable"**: the game threw while it loaded, or did not say it was ready within
-  10 seconds. The page's console has the error the frame reported; fix the game and run step 5 again. A round nobody
-  saved shows this too in another browser, which does not have its code: run step 5 again there.
+  10 seconds. `outcome.message` from step 4 has the error with its line, and so has the page's console; fix the game
+  and run step 4 again. A round nobody saved shows this too in another browser, which does not have its code: run
+  step 4 again there.
+- **`Claspo is not defined`**, or a class that extends nothing: the file ran outside the component's frame, or the
+  frame is older than the one that gives `window.Claspo`. Tell the user: the editor has to be on the release that has
+  it.
 - **The right panel keeps the widget's settings when the game is selected**: the editor threw while building the
   game's panel, and the page's console names the throw ("Cannot read properties of undefined (reading 'map')" at
   `getOptions` is a `SIZE` key without `options`, see step 3). After the throw the panel stops following the selection
-  for every component until the page reloads: fix the manifest, build, reload the editor (see "Open the editor"), and
-  run step 5 again.
+  for every component until the page reloads: fix the manifest, reload the editor (see "Open the editor"), and run
+  step 4 again.
 - **Claude in Chrome answers `Cannot access a chrome-extension:// URL of different extension`** for the editor's tab:
   reload the editor (see "Open the editor"); the draft keeps every round.
 - **The game does not react to a click on the canvas**: by design, the editor's canvas does not play games. Play it

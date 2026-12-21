@@ -136,7 +136,10 @@ for the class and its manifest.
 
 **What the frame allows.** The component runs in a frame sandboxed to scripts only:
 
-- no network: `fetch`, XHR, WebSocket and script or module imports from other addresses are blocked;
+- requests (`fetch`, XHR, WebSocket over `https:` and `wss:`) work on the customer's site only, and are blocked in
+  the editor and its previews. A component that shows live data reads `this.services.config.getConfig('sandboxMode')`
+  (`'editor'`, `'preview'` or `'site'`) and draws an example of its data outside `'site'`. Scripts and module
+  imports from other addresses are blocked everywhere;
 - no cookies, no `localStorage`, nothing of the page around the widget;
 - pictures as inline SVG, CSS, `data:` URIs, or `https` images; sound is not offered;
 - text is in the widget's fonts unless the component names its own: the frame's page sets them on `body` and on

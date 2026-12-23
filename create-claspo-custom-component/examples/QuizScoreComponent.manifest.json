@@ -1,0 +1,310 @@
+{
+  "name": "QuizScoreComponent",
+  "componentType": "TEXT",
+  "version": "1.0.0",
+  "contextMenuModel": [
+    {
+      "type": "GROUP",
+      "propPath": [
+        "adaptiveStyles",
+        "desktop"
+      ],
+      "children": [
+        {
+          "type": "CONTROL",
+          "name": "COMPONENT_OPERATIONS"
+        },
+        {
+          "type": "CONTROL",
+          "name": "FOCUS_PARENT_COMPONENT"
+        }
+      ]
+    },
+    {
+      "type": "GROUP",
+      "propPath": [
+        "adaptiveStyles",
+        "mobile"
+      ],
+      "children": [
+        {
+          "type": "CONTROL",
+          "name": "COMPONENT_OPERATIONS"
+        },
+        {
+          "type": "CONTROL",
+          "name": "FOCUS_PARENT_COMPONENT"
+        }
+      ]
+    }
+  ],
+  "floatingControlsModel": [
+    {
+      "type": "GROUP",
+      "propPath": [
+        "adaptiveStyles",
+        "desktop"
+      ],
+      "children": [
+        {
+          "type": "CONTROL",
+          "name": "SIZE",
+          "elementProp": "styleAttributes",
+          "element": "host"
+        },
+        {
+          "type": "CONTROL",
+          "name": "MARGIN",
+          "elementProp": "styleAttributes",
+          "element": "host"
+        }
+      ]
+    },
+    {
+      "type": "GROUP",
+      "propPath": [
+        "adaptiveStyles",
+        "mobile"
+      ],
+      "children": [
+        {
+          "type": "CONTROL",
+          "name": "SIZE",
+          "elementProp": "styleAttributes",
+          "element": "host"
+        },
+        {
+          "type": "CONTROL",
+          "name": "MARGIN",
+          "elementProp": "styleAttributes",
+          "element": "host"
+        }
+      ]
+    }
+  ],
+  "propertyPaneModel": {
+    "content": [
+      {
+        "type": "GROUP",
+        "propPath": [
+          "adaptiveStyles",
+          "desktop"
+        ],
+        "children": [
+          {
+            "type": "CONTROL",
+            "name": "SIZE",
+            "element": "host",
+            "elementProp": "styleAttributes",
+            "params": {
+              "width": {
+                "options": [
+                  "fixed",
+                  "fill"
+                ]
+              },
+              "height": {
+                "options": [
+                  "fixed",
+                  "hug"
+                ]
+              }
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "TEXT_INPUT",
+            "propPath": [
+              "content",
+              "title"
+            ],
+            "params": {
+              "label": "Title"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "TEXT_INPUT",
+            "propPath": [
+              "content",
+              "scoreText"
+            ],
+            "params": {
+              "label": "Score text, {score} for the score"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "TEXT_INPUT",
+            "propPath": [
+              "content",
+              "emptyText"
+            ],
+            "params": {
+              "label": "Text before any answer"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "COLOR_SELECT",
+            "propPath": [
+              "content",
+              "accentColor"
+            ],
+            "params": {
+              "label": "Score color"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "INDENTATION",
+            "elementProp": "styleAttributes",
+            "element": "host",
+            "params": {
+              "indentationType": "MARGIN"
+            }
+          }
+        ]
+      },
+      {
+        "type": "GROUP",
+        "propPath": [
+          "adaptiveStyles",
+          "mobile"
+        ],
+        "children": [
+          {
+            "type": "CONTROL",
+            "name": "SIZE",
+            "element": "host",
+            "elementProp": "styleAttributes",
+            "params": {
+              "width": {
+                "options": [
+                  "fixed",
+                  "fill"
+                ]
+              },
+              "height": {
+                "options": [
+                  "fixed",
+                  "hug"
+                ]
+              }
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "TEXT_INPUT",
+            "propPath": [
+              "content",
+              "title"
+            ],
+            "params": {
+              "label": "Title"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "TEXT_INPUT",
+            "propPath": [
+              "content",
+              "scoreText"
+            ],
+            "params": {
+              "label": "Score text, {score} for the score"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "TEXT_INPUT",
+            "propPath": [
+              "content",
+              "emptyText"
+            ],
+            "params": {
+              "label": "Text before any answer"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "COLOR_SELECT",
+            "propPath": [
+              "content",
+              "accentColor"
+            ],
+            "params": {
+              "label": "Score color"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "INDENTATION",
+            "elementProp": "styleAttributes",
+            "element": "host",
+            "params": {
+              "indentationType": "MARGIN"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "props": {
+    "adaptiveStyles": {
+      "desktop": [
+        {
+          "element": "host",
+          "styleAttributes": {
+            "position": "relative",
+            "width": "100%",
+            "height": "auto",
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "marginLeft": "0px",
+            "marginRight": "0px",
+            "_marginEnabled": false,
+            "paddingTop": "16px",
+            "paddingBottom": "16px",
+            "paddingLeft": "16px",
+            "paddingRight": "16px"
+          },
+          "classes": ""
+        }
+      ],
+      "mobile": [
+        {
+          "element": "host",
+          "styleAttributes": {
+            "position": "relative",
+            "width": "100%",
+            "height": "auto",
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "marginLeft": "0px",
+            "marginRight": "0px",
+            "_marginEnabled": false,
+            "paddingTop": "16px",
+            "paddingBottom": "16px",
+            "paddingLeft": "16px",
+            "paddingRight": "16px"
+          },
+          "classes": ""
+        }
+      ]
+    },
+    "content": {
+      "title": "Your result",
+      "scoreText": "Your score: {score}",
+      "emptyText": "Answer the questions to see your result",
+      "accentColor": "rgb(103, 58, 183)"
+    }
+  },
+  "metaDescription": {
+    "label": {
+      "en": "Quiz result",
+      "uk": "Результат квізу",
+      "ru": "Результат квиза"
+    }
+  }
+}

@@ -1,0 +1,392 @@
+{
+  "name": "StopTheMarkerGameComponent",
+  "componentType": "PRIZE_BASED_GAMING",
+  "version": "1.0.0",
+  "contextMenuModel": [
+    {
+      "type": "GROUP",
+      "propPath": [
+        "adaptiveStyles",
+        "desktop"
+      ],
+      "children": [
+        {
+          "type": "CONTROL",
+          "name": "COMPONENT_OPERATIONS"
+        },
+        {
+          "type": "CONTROL",
+          "name": "FOCUS_PARENT_COMPONENT"
+        }
+      ]
+    },
+    {
+      "type": "GROUP",
+      "propPath": [
+        "adaptiveStyles",
+        "mobile"
+      ],
+      "children": [
+        {
+          "type": "CONTROL",
+          "name": "COMPONENT_OPERATIONS"
+        },
+        {
+          "type": "CONTROL",
+          "name": "FOCUS_PARENT_COMPONENT"
+        }
+      ]
+    }
+  ],
+  "floatingControlsModel": [
+    {
+      "type": "GROUP",
+      "propPath": [
+        "adaptiveStyles",
+        "desktop"
+      ],
+      "children": [
+        {
+          "type": "CONTROL",
+          "name": "SIZE",
+          "elementProp": "styleAttributes",
+          "element": "host"
+        },
+        {
+          "type": "CONTROL",
+          "name": "MARGIN",
+          "elementProp": "styleAttributes",
+          "element": "host"
+        }
+      ]
+    },
+    {
+      "type": "GROUP",
+      "propPath": [
+        "adaptiveStyles",
+        "mobile"
+      ],
+      "children": [
+        {
+          "type": "CONTROL",
+          "name": "SIZE",
+          "elementProp": "styleAttributes",
+          "element": "host"
+        },
+        {
+          "type": "CONTROL",
+          "name": "MARGIN",
+          "elementProp": "styleAttributes",
+          "element": "host"
+        }
+      ]
+    }
+  ],
+  "propertyPaneModel": {
+    "content": [
+      {
+        "type": "GROUP",
+        "propPath": [
+          "adaptiveStyles",
+          "desktop"
+        ],
+        "children": [
+          {
+            "type": "CONTROL",
+            "name": "PRIZE_SETTINGS",
+            "propPath": [
+              "content",
+              "prize"
+            ],
+            "params": {
+              "minOptions": 1,
+              "prizeImageEnabled": false
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "SIZE",
+            "element": "host",
+            "elementProp": "styleAttributes",
+            "params": {
+              "width": {
+                "options": [
+                  "fixed",
+                  "fill"
+                ]
+              },
+              "height": {
+                "options": [
+                  "fixed",
+                  "hug"
+                ]
+              }
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "TEXT_INPUT",
+            "propPath": [
+              "content",
+              "fieldsPrompt"
+            ],
+            "params": {
+              "label": "Text while the fields are empty"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "TEXT_INPUT",
+            "propPath": [
+              "content",
+              "startPrompt"
+            ],
+            "params": {
+              "label": "Text before the first round"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "TEXT_INPUT",
+            "propPath": [
+              "content",
+              "playPrompt"
+            ],
+            "params": {
+              "label": "Text during a round"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "TEXT_INPUT",
+            "propPath": [
+              "content",
+              "lostPrompt"
+            ],
+            "params": {
+              "label": "Text after a lost round"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "TEXT_INPUT",
+            "propPath": [
+              "content",
+              "wonText"
+            ],
+            "params": {
+              "label": "Text after the win, {prize} for the prize"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "COLOR_SELECT",
+            "propPath": [
+              "content",
+              "zoneColor"
+            ],
+            "params": {
+              "label": "Zone color"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "INDENTATION",
+            "elementProp": "styleAttributes",
+            "element": "host",
+            "params": {
+              "indentationType": "MARGIN"
+            }
+          }
+        ]
+      },
+      {
+        "type": "GROUP",
+        "propPath": [
+          "adaptiveStyles",
+          "mobile"
+        ],
+        "children": [
+          {
+            "type": "CONTROL",
+            "name": "PRIZE_SETTINGS",
+            "propPath": [
+              "content",
+              "prize"
+            ],
+            "params": {
+              "minOptions": 1,
+              "prizeImageEnabled": false
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "SIZE",
+            "element": "host",
+            "elementProp": "styleAttributes",
+            "params": {
+              "width": {
+                "options": [
+                  "fixed",
+                  "fill"
+                ]
+              },
+              "height": {
+                "options": [
+                  "fixed",
+                  "hug"
+                ]
+              }
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "TEXT_INPUT",
+            "propPath": [
+              "content",
+              "fieldsPrompt"
+            ],
+            "params": {
+              "label": "Text while the fields are empty"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "TEXT_INPUT",
+            "propPath": [
+              "content",
+              "startPrompt"
+            ],
+            "params": {
+              "label": "Text before the first round"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "TEXT_INPUT",
+            "propPath": [
+              "content",
+              "playPrompt"
+            ],
+            "params": {
+              "label": "Text during a round"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "TEXT_INPUT",
+            "propPath": [
+              "content",
+              "lostPrompt"
+            ],
+            "params": {
+              "label": "Text after a lost round"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "TEXT_INPUT",
+            "propPath": [
+              "content",
+              "wonText"
+            ],
+            "params": {
+              "label": "Text after the win, {prize} for the prize"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "COLOR_SELECT",
+            "propPath": [
+              "content",
+              "zoneColor"
+            ],
+            "params": {
+              "label": "Zone color"
+            }
+          },
+          {
+            "type": "CONTROL",
+            "name": "INDENTATION",
+            "elementProp": "styleAttributes",
+            "element": "host",
+            "params": {
+              "indentationType": "MARGIN"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "props": {
+    "adaptiveStyles": {
+      "desktop": [
+        {
+          "element": "host",
+          "styleAttributes": {
+            "position": "relative",
+            "width": "100%",
+            "height": "auto",
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "marginLeft": "0px",
+            "marginRight": "0px",
+            "_marginEnabled": false,
+            "paddingTop": "16px",
+            "paddingBottom": "16px",
+            "paddingLeft": "16px",
+            "paddingRight": "16px"
+          },
+          "classes": ""
+        }
+      ],
+      "mobile": [
+        {
+          "element": "host",
+          "styleAttributes": {
+            "position": "relative",
+            "width": "100%",
+            "height": "auto",
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "marginLeft": "0px",
+            "marginRight": "0px",
+            "_marginEnabled": false,
+            "paddingTop": "16px",
+            "paddingBottom": "16px",
+            "paddingLeft": "16px",
+            "paddingRight": "16px"
+          },
+          "classes": ""
+        }
+      ]
+    },
+    "content": {
+      "fieldsPrompt": "Fill in the fields, then press the bar",
+      "startPrompt": "Press the bar to start",
+      "playPrompt": "Press in the colored zone",
+      "lostPrompt": "Missed! Press to try again",
+      "wonText": "You won {prize}!",
+      "zoneColor": "rgb(103, 58, 183)",
+      "prize": {
+        "sourceType": "MANUAL",
+        "distributionType": "PERCENT_CHANCE",
+        "options": [
+          {
+            "valueType": "DISCOUNT_PERCENTAGE",
+            "value": "10",
+            "code": "PROMO_10",
+            "weight": 1
+          }
+        ]
+      }
+    }
+  },
+  "metaDescription": {
+    "label": {
+      "en": "Stop the marker",
+      "uk": "Зупини позначку",
+      "ru": "Останови метку"
+    }
+  }
+}

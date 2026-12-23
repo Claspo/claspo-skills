@@ -128,11 +128,13 @@ followed by letters and digits, named after the component (`QuizResult`, `SnowWh
 - `<Name>Component.manifest.json`: its manifest as JSON, whose `name` is `<Name>Component` exactly.
 
 For a content component, start from `QuizScoreComponent.js` and its manifest in this skill's `examples/` folder: a
-quiz's result that adds up the points of the answers chosen in the widget's fields. For a game, start from
-`WheelGameComponent.js` and its manifest there: a complete wheel of fortune written this way, the game the editor's
-Custom game shows. Copy them in, and rename the class, the file names, the `name` in the manifest and the
-registration line. Give the manifest's `metaDescription.label` the component's own name too, in each language it
-lists: the editor shows it above the canvas when the component is selected.
+quiz's result that adds up the points of the answers chosen in the widget's fields. For a game that one move
+decides (a wheel, a box, a card), start from `WheelGameComponent.js` and its manifest there: a complete wheel of
+fortune written this way, the game the editor's Custom game shows. For a game of skill, played in rounds that can be
+lost (flying past obstacles, catching what falls, a puzzle against the clock), start from
+`StopTheMarkerGameComponent.js` and its manifest. Copy them in, and rename the class, the file names, the `name` in
+the manifest and the registration line. Give the manifest's `metaDescription.label` the component's own name too, in
+each language it lists: the editor shows it above the canvas when the component is selected.
 
 Beside them, write `widget.json`, `{"editor": "<the editor's address>", "componentId": "<the component's node id>"}`
 (a note written before may call the id `gameId`): from it the next round, or the next conversation, opens the editor
@@ -172,6 +174,10 @@ the next round are the ones it has.
   overridden with an arrow field too: a plain method of your class loses to the base's field. A handler you give to
   `addEventListener` is an arrow field as well, so `this` stays the component. `constructor`, `connectedCallback` and
   `disconnectedCallback` stay plain methods, and each calls `super` first.
+- The base classes keep names of their own on the component: `state`, `model`, `prize`, `prizePool`, `services`,
+  `observers`, `subscriptions`, `gamePhase`, `isStarted` and `delay`. A field of yours called `state` is overwritten
+  without an error, and a game behaves as if it were in another state, already won for one. Name yours otherwise,
+  such as `stage` or `wonPrize`.
 - The code runs as written in the visitor's browser, so write the JavaScript current browsers run (class fields,
   `const`, arrow functions). Keep it readable: a failure names the line in this file.
 - A library is pasted into the file, as a function of your own: the frame loads no script from another address.
@@ -183,14 +189,20 @@ the next round are the ones it has.
 - Its manifest has the `componentType` `PRIZE_BASED_GAMING` and, in each device's group, the `PRIZE_SETTINGS`
   control on `["content", "prize"]` with a default `content.prize`: they are how the widget's author sets the
   prizes. A game already in the widget keeps the prizes it has (step 4).
-- It plays only when `this.services.form.isValid() && this.isReadyToPlay()`. Otherwise it calls
-  `this.services.form.markAsTouched()`, so the widget shows the visitor what is missing, and does nothing else. In
-  the frame `isValid()` always answers `true`: the page checks the widget's form itself when the game claims its
-  prize, and shows the visitor what is missing then. Keep the check all the same; it is how Claspo's games are
-  written.
+- The widget's required fields come first. The press that starts the game, and each press that starts a new round,
+  begins with `if (!this.services.form.isValid() || !this.isReadyToPlay()) { this.services.form.markAsTouched();
+  return; }`, before any flag, score, timer or text changes. `isReadyToPlay()` is what tells: it is `false` until the
+  required fields are filled in and, on a page with a submit button, that button is pressed, while `isValid()` always
+  answers `true` in the frame and stays because Claspo's games are written so. `markAsTouched()` has the widget show
+  the visitor what is missing. A game that checks at its end instead lets the visitor play and win with an empty form;
+  the widget then refuses the prize, and the game, already over, never starts again.
+- Its button is never disabled before the game starts: nothing redraws the game when the fields are filled in. What
+  tells it is `onSpotlightReady = () => { ... }`: turn the prompt "Fill in the fields" into "Press to start" there, or
+  start a hint such as a pulsing button.
 - A game reads none of the widget's fields: its `this.services.form` has no values. Answers a result depends on
   belong to a content component.
-- On start it calls `this.onGameStarted()` and `this.claimAndPublishPrize()` once.
+- It takes the prize once, when it is won: `this.onGameStarted()` and `this.claimAndPublishPrize()`, together. In a
+  game that one move decides, that is right after the check above.
 - It shows the prize the widget already chose for this visitor: `this.getPrizeOption()` gives its `id` and `label`.
   The game never picks a prize itself; it animates towards the chosen one.
 - The prizes on offer, to draw them, are `this.prizePool.getModel().options`, each an `{id, label}`. There is never
@@ -198,6 +210,27 @@ the next round are the ones it has.
 - Once the result has been shown, `this.onGameCompleted().then(() => this.completeSubmitAction())` sends the lead.
 - It draws after `this.connectToPrizePool(...)` calls back, inside `this.observeProps(...)`, so a change in the right
   panel redraws it, and `disconnectedCallback` clears its timers.
+
+**What a game of skill keeps besides.** A round is played for a while and can be lost, so:
+
+- The prize is taken at the win, never when a round starts: a visitor who loses and leaves would use up a code, and
+  after `onGameStarted()` the check above lets no other round start. "Reach 10 points and get 10%" is won at the tenth
+  point. A higher score cannot bring a bigger prize, since the widget chose it before the game.
+- A lost round leads to the next one. One method starts a round and sets everything back: the score, the positions,
+  the speed, the clock. The first round and the one after a loss both go through it, and the prompt says how to play
+  again. Only the win is final.
+- It is easy to win, but only by playing. The lead goes out with the win, so a visitor who never wins leaves nothing:
+  start slowly, let a round that goes well be won within half a minute, and let most visitors win at the first or
+  second try. Let the code work the sizes out, don't guess them. An opening to fly through is the bird plus two and a
+  half times what one press lifts it: `const OPENING = BIRD_HEIGHT + 2.5 * TAP_SPEED ** 2 / (2 * GRAVITY);`. In a play
+  area 220 high, a gravity of 420 and a tap speed of 190 make it 123 for a bird 16 high. Yet a round nobody plays is
+  lost: a bird left alone falls, and a basket that stands still catches less than half of what the win takes.
+- It moves things by the time that has passed, not by the frame: one screen draws 60 frames a second, another 120.
+- It listens to `pointerdown` on the play area, with `touch-action: none` in its style, so a tap answers at once and
+  does not scroll the page. Space and Enter do the same.
+- A game with one prize for every winner has `"minOptions": 1` in its `PRIZE_SETTINGS`, as the example does. The
+  Custom game it replaces takes no fewer than two, so set the one prize after the first code is in:
+  `ClaspoEditorSDK.setPrizePool('<componentId>', {options: [{code: 'PROMO_10', value: '10% off', weight: 1}]})`.
 
 **What every content component keeps:**
 
@@ -414,7 +447,21 @@ The round is in once the editor takes all of it: `outcome.status` is `'ready'`, 
 (`ClaspoEditorSDK.focusComponent('<componentId>')`) the right panel shows its settings, a game's with the prizes
 first. A panel still showing the widget's settings could not be built (see below).
 
-### 5. Show it, and wait
+### 5. Play a game, then show it, and wait
+
+A game that is drawn may still not play. Before you show a new game, or one whose mechanics changed, open the editor's
+**Preview** and go through what a visitor may do, with real clicks and a screenshot after each:
+
+1. Press the game with a required field of the page empty. Nothing starts and nothing changes in the game, and the
+   widget marks the missing fields.
+2. Fill in the fields, press the page's submit button if it has one, and press the game again: it starts.
+3. In a game of skill, leave the round alone: it is lost, and the next press starts a new one, from zero.
+4. Win. The prize is shown, another press does nothing, and the page with the code opens. A win in the Preview uses up
+   no code. When a win takes quicker hands than a click between two screenshots, set the goal to one point for a
+   round (step 4), win, and take that round back with `undo()`.
+
+A step that goes wrong is a fault in the code, whatever `outcome` said: fix it and go through all of them again. Then
+tell the user what you tried.
 
 Tell the user what changed and where to look: the canvas, or the editor's **Preview** to try it. A first game copied
 from the wheel example looks like the Custom game it replaced, being the same wheel: say that it now runs their own

@@ -55,8 +55,9 @@ goods in the play and not only in the colors, and the best of these comes first;
 where it suits the brand as it is. A game the user named is built without that question.
 
 A game changes only itself: the rest of the widget keeps its look, its words and every field, except the headline that
-invites to play. "So that people leave their e-mail" says what the form is for, and takes no field out of it. When the
-widget is far from the brand's look, offer to restyle it.
+invites to play, the page's submit button and, on the phone, the picture and a text above the game that is too long
+(step 3). "So that people leave their e-mail" says what the form is for, and takes no field out of it. When the widget
+is far from the brand's look, offer to restyle it.
 
 Make the change the user asked for, show it, and wait: the user looks at the canvas and decides the next request.
 
@@ -153,11 +154,12 @@ followed by letters and digits, named after the component (`QuizResult`, `SnowWh
 For a content component, start from `QuizScoreComponent.js` and its manifest in this skill's `examples/` folder: a
 quiz's result that adds up the points of the answers chosen in the widget's fields. For a game that one move
 decides (a wheel, a box, a card), start from `WheelGameComponent.js` and its manifest there: a complete wheel of
-fortune written this way, the game the editor's Custom game shows. For a game of skill, played in rounds that can be
-lost (flying past obstacles, catching what falls, a puzzle against the clock), start from
-`StopTheMarkerGameComponent.js` and its manifest. Copy them in, and rename the class, the file names, the `name` in
-the manifest and the registration line. Give the manifest's `metaDescription.label` the component's own name too, in
-each language it lists: the editor shows it above the canvas when the component is selected.
+fortune written this way, the game the editor's Custom game shows. It is drawn for a desktop: as you copy it, bring it
+within the limits of "On a phone first" (step 3), with a smaller wheel and gaps, a 44 px button and larger labels. For
+a game of skill, played in rounds that can be lost (flying past obstacles, catching what falls, a puzzle against the
+clock), start from `StopTheMarkerGameComponent.js` and its manifest. Copy them in, and rename the class, the file names,
+the `name` in the manifest and the registration line. Give the manifest's `metaDescription.label` the component's own
+name too, in each language it lists: the editor shows it above the canvas when the component is selected.
 
 Beside them, write `widget.json`, `{"editor": "<the editor's address>", "componentId": "<the component's node id>"}`
 (a note written before may call the id `gameId`): from it the next round, or the next conversation, opens the editor
@@ -219,6 +221,10 @@ the next round are the ones it has.
   answers `true` in the frame and stays because Claspo's games are written so. `markAsTouched()` has the widget show
   the visitor what is missing. A game that checks at its end instead lets the visitor play and win with an empty form;
   the widget then refuses the prize, and the game, already over, never starts again.
+- On a page with a form it stands right above the first field, or above the row when that field shares one with another
+  field or with the button, unless the user names a place. It sends the form at its end, so remove that page's submit
+  button and tell the user. With the button left, a visitor who has filled in every field presses the game, and nothing
+  happens and nothing lights up until that button is pressed.
 - Nothing that looks like it can be pressed is disabled before the fields are filled in: not the start button, not the
   cells of a board, not the cards or the boxes. Each takes the press and begins with the check above. A disabled one
   hears no press, so the visitor never learns which field is missing, and nothing redraws the game when the fields are
@@ -403,11 +409,16 @@ game above all, and give the desktop the same thing with more room:
   leaves the bottom of the area to the hand.
 - The whole game is seen at once, and the fields with it: a tap on the locked game lights them up, and the visitor has
   to see that. A phone shows about 640 px of its 800, the rest is the browser's. Keep the component within 320 px of
-  height, its texts and its button included, and the play area within 220. A page with a game and a form has no room
-  for its picture on the phone: hide it there in the same step that inserts the game, with
-  `setComponentProperty('<picture's id>', {control: 'DISPLAY', env: 'mobile'}, false)`, and tell the user. When the
-  page is still higher than 640 on the phone, shorten the headline and the text above the game, then make the game
-  lower.
+  height, its texts, its button and its padding included, and the play area within 220. A page with a game and a form
+  has no room for its picture on the phone: hide it there in the same step that inserts the game, with
+  `setComponentProperty('<picture's id>', {control: 'DISPLAY', env: 'mobile'}, false)`, and tell the user. A logo is no
+  such picture, and stays.
+- With the game in it, the page is at most 640 px high on the phone and 690 on the desktop, where a higher popup
+  scrolls. `measurePages()` counts a custom component as 150 px high whatever its own height, so take those away and add
+  yours. A game keeps the padding the Custom game came with, 16 px on each side, whatever your manifest says. When the
+  page is higher, make the picture lower on that device, also one that is the background of a block, then shorten the
+  headline and the text above the game, then make the game lower. A page of a full-screen widget is never lower than
+  the screen, so there only the component's own limit counts.
 - `touch-action: none` goes on a play area tapped fast or dragged in, or the page scrolls instead of the game;
   `manipulation` on a board of cells or cards, so the page still scrolls from it.
 - Texts are 14 px or larger, and nothing the visitor has to know is told by a color alone.
